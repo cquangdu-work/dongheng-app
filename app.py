@@ -291,8 +291,9 @@ with tab_chat:
         if asked:
             cat = pd.Series([m["category"] for m in asked]).value_counts().rename_axis("분류").reset_index(name="질문 수")
             ch = alt.Chart(vdata(cat)).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, color=BLUE).encode(
-                x=alt.X("질문 수:Q", axis=alt.Axis(tickMinStep=1)), y=alt.Y("분류:N", sort="-x", title=None),
-                tooltip=["분류", "질문 수"]).properties(height=40 + 32 * len(cat))
+                x=alt.X("질문 수:Q", axis=alt.Axis(tickMinStep=1, format="d"), scale=alt.Scale(domainMin=0)),
+                y=alt.Y("분류:N", title=None),
+                tooltip=["분류", "질문 수"]).properties(height=max(160, 50 * len(cat)))
             st.altair_chart(ch, use_container_width=True)
             vi_share = sum(m.get("lang") == "vi" for m in asked) / len(asked)
             st.caption(f"질문 {len(asked)}개 · 베트남어 질문 비율 {vi_share:.0%}")
