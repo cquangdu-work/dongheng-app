@@ -4,11 +4,13 @@
 """
 from __future__ import annotations
 
+import json
 import warnings
 from datetime import date, timedelta
 
 # altair 5.4 + narwhals 최신 버전 조합에서 나오는 무해한 경고 숨기기
 warnings.filterwarnings("ignore", message=".*narwhals.*")
+warnings.filterwarnings("ignore", category=UserWarning, module="altair")
 
 import altair as alt
 import pandas as pd
@@ -24,6 +26,11 @@ from knowledge_base import (CHECKED, DOCS, STATS_NATIONALITY_2025_07, STATS_SOUR
 BLUE = "#257de0"
 GRAY = "#b4b4b4"
 RED = "#ec4646"
+
+
+def vdata(df: pd.DataFrame) -> alt.Data:
+    """DataFrame을 JSON 값으로 넘겨서 altair의 DataFrame 변환(경고 발생 지점)을 거치지 않게 한다."""
+    return alt.Data(values=json.loads(df.to_json(orient="records", force_ascii=False)))
 
 st.set_page_config(page_title="동행 · 베트남 유학생 AI 도우미", page_icon="🤝", layout="wide")
 
@@ -185,7 +192,7 @@ with tab_dash:
             chart_df = hours.copy()
             chart_df["시간"] = pd.to_numeric(chart_df["시간"], errors="coerce").fillna(0)
             chart_df["kind"] = ["주중"] * 5 + ["주말"] * 2
-            bars = alt.Chart(chart_df).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=BLUE).encode(
+            bars = alt.Chart(vdata(chart_df)).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=BLUE).encode(
                 x=alt.X("요일:N", sort=DAYS, title=None, axis=alt.Axis(labelAngle=0)),
                 y=alt.Y("시간:Q", title="시간"),
                 opacity=alt.condition(alt.datum.kind == "주말", alt.value(0.55), alt.value(1.0)),
@@ -283,7 +290,7 @@ with tab_chat:
         st.markdown("#### 📊 이번 세션 상담 분석")
         if asked:
             cat = pd.Series([m["category"] for m in asked]).value_counts().rename_axis("분류").reset_index(name="질문 수")
-            ch = alt.Chart(cat).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, color=BLUE).encode(
+            ch = alt.Chart(vdata(cat)).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, color=BLUE).encode(
                 x=alt.X("질문 수:Q", axis=alt.Axis(tickMinStep=1)), y=alt.Y("분류:N", sort="-x", title=None),
                 tooltip=["분류", "질문 수"]).properties(height=40 + 32 * len(cat))
             st.altair_chart(ch, use_container_width=True)
@@ -319,7 +326,7 @@ with tab_stats:
     with g1:
         st.markdown("**전체 외국인 유학생 수**")
         tdf = pd.DataFrame(STATS_TOTAL, columns=["기준", "유학생 수", "kind"])
-        ch = alt.Chart(tdf).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=BLUE).encode(
+        ch = alt.Chart(vdata(tdf)).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=BLUE).encode(
             x=alt.X("기준:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("유학생 수:Q", title="명", axis=alt.Axis(format="~s")),
             opacity=alt.condition(alt.datum.kind == "월별", alt.value(0.6), alt.value(1.0)),
@@ -331,7 +338,7 @@ with tab_stats:
         st.markdown("**국적별 유학생 (2025년 7월)**")
         ndf = pd.DataFrame(STATS_NATIONALITY_2025_07, columns=["국적", "유학생 수"])
         ndf["hl"] = ndf["국적"].eq("베트남")
-        ch = alt.Chart(ndf).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
+        ch = alt.Chart(vdata(ndf)).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
             y=alt.Y("국적:N", sort=None, title=None),
             x=alt.X("유학생 수:Q", title="명", axis=alt.Axis(format="~s")),
             color=alt.condition(alt.datum.hl, alt.value(BLUE), alt.value(GRAY)),
