@@ -4,7 +4,11 @@
 """
 from __future__ import annotations
 
+import warnings
 from datetime import date, timedelta
+
+# altair 5.4 + narwhals 최신 버전 조합에서 나오는 무해한 경고 숨기기
+warnings.filterwarnings("ignore", message=".*narwhals.*")
 
 import altair as alt
 import pandas as pd
