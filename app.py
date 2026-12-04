@@ -196,7 +196,7 @@ with tab_dash:
                 x=alt.X("요일:N", sort=DAYS, title=None, axis=alt.Axis(labelAngle=0)),
                 y=alt.Y("시간:Q", title="시간"),
                 opacity=alt.condition(alt.datum.kind == "주말", alt.value(0.55), alt.value(1.0)),
-                tooltip=["요일", "시간", alt.Tooltip("kind:N", title="구분")],
+                tooltip=["요일:N", "시간:Q", alt.Tooltip("kind:N", title="구분")],
             ).properties(height=180)
             st.altair_chart(bars, use_container_width=True)
 
@@ -293,7 +293,7 @@ with tab_chat:
             ch = alt.Chart(vdata(cat)).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, color=BLUE).encode(
                 x=alt.X("질문 수:Q", axis=alt.Axis(tickMinStep=1, format="d"), scale=alt.Scale(domainMin=0)),
                 y=alt.Y("분류:N", title=None),
-                tooltip=["분류", "질문 수"]).properties(height=max(160, 50 * len(cat)))
+                tooltip=["분류:N", "질문 수:Q"]).properties(height=max(160, 50 * len(cat)))
             st.altair_chart(ch, use_container_width=True)
             vi_share = sum(m.get("lang") == "vi" for m in asked) / len(asked)
             st.caption(f"질문 {len(asked)}개 · 베트남어 질문 비율 {vi_share:.0%}")
@@ -331,7 +331,7 @@ with tab_stats:
             x=alt.X("기준:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("유학생 수:Q", title="명", axis=alt.Axis(format="~s")),
             opacity=alt.condition(alt.datum.kind == "월별", alt.value(0.6), alt.value(1.0)),
-            tooltip=["기준", alt.Tooltip("유학생 수:Q", format=","), alt.Tooltip("kind:N", title="구분")],
+            tooltip=["기준:N", alt.Tooltip("유학생 수:Q", format=","), alt.Tooltip("kind:N", title="구분")],
         ).properties(height=300)
         st.altair_chart(ch, use_container_width=True)
         st.caption("2017~2024는 연도별 수치, 2025.7·2026.1(옅은 막대)은 해당 월 기준 수치예요. 코로나 시기(2020) 감소 후 4년 연속 증가.")
@@ -343,7 +343,7 @@ with tab_stats:
             y=alt.Y("국적:N", sort=None, title=None),
             x=alt.X("유학생 수:Q", title="명", axis=alt.Axis(format="~s")),
             color=alt.condition(alt.datum.hl, alt.value(BLUE), alt.value(GRAY)),
-            tooltip=["국적", alt.Tooltip("유학생 수:Q", format=",")],
+            tooltip=["국적:N", alt.Tooltip("유학생 수:Q", format=",")],
         ).properties(height=300)
         st.altair_chart(ch, use_container_width=True)
         st.caption("베트남 유학생이 1위(38.9%). 그래서 베트남어로 바로 물어볼 수 있는 도우미가 필요해요.")
